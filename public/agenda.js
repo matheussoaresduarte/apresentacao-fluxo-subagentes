@@ -53,8 +53,9 @@ async function carregarAgenda() {
   try {
     renderizarAgenda(await api(`/api/salas/${salaId}/agenda?data=${data}`));
   } catch (erro) {
-    elAgendaLista.innerHTML =
-      '<li class="erro">Não foi possível carregar a agenda. Tente de novo ou recarregue a página.</li>';
+    elAgendaLista.innerHTML = '';
+    elMensagem.textContent = 'Não foi possível carregar a agenda. Tente de novo ou recarregue a página.';
+    elMensagem.className = 'erro';
   }
 }
 
@@ -73,7 +74,10 @@ async function iniciarAgenda() {
 
 elAgendaSala.addEventListener('change', carregarAgenda);
 elAgendaData.addEventListener('change', carregarAgenda);
-// Depois de reservar, a agenda mostra o novo horário (o submit do app.js roda antes deste).
-elForm.addEventListener('submit', () => setTimeout(carregarAgenda, 300));
+// Depois de reservar, a agenda mostra o novo horário: o app.js avisa o sucesso em #mensagem,
+// e só então a reserva já está gravada.
+new MutationObserver(() => {
+  if (elMensagem.className === 'ok') carregarAgenda();
+}).observe(elMensagem, { childList: true, characterData: true, subtree: true });
 
 iniciarAgenda();
