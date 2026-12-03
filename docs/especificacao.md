@@ -14,7 +14,7 @@ Regra de sobreposição: duas reservas da mesma sala conflitam quando `inicioNov
 - **A1** Dado a Sala Guaíba reservada das 09:00 às 10:00 em 10/12, quando alguém reserva a Guaíba das 09:30 às 10:30 no mesmo dia, então o sistema responde 409 e não grava a reserva.
 - **A2** Dado a Sala Guaíba reservada das 09:00 às 10:00 em 10/12, quando alguém reserva a Guaíba das 10:00 às 11:00 (ou das 08:00 às 09:00), então a reserva é criada (encostar fim = início não é conflito).
 - **A3** Dado a Sala Guaíba reservada das 09:00 às 10:00 em 10/12, quando alguém reserva outra sala das 09:00 às 10:00, então a reserva é criada.
-- **A4** Dado o conflito de A1, quando o sistema recusa, então a mensagem informa a sala e o horário ocupado e diz o que fazer, ex.: "Sala Guaíba já está reservada das 09:00 às 10:00. Escolha outro horário ou outra sala." (texto ajustado pela UX)
+- **A4** Dado o conflito de A1, quando o sistema recusa, então a mensagem informa a sala e o horário ocupado e diz o que fazer, ex.: "Sala Guaíba já está reservada das 09:00 às 10:00. Escolha outro horário ou outra sala." (texto final)
 
 ### Parte B — Agenda do dia por sala (dev-b)
 Entrega: consulta da agenda e tela com seletor de sala + data.
@@ -42,5 +42,7 @@ Contrato sugerido: `GET /api/salas/:id/agenda?data=AAAA-MM-DD` → 200 com lista
 
 ## 6. Pendências para o PR
 - Reserva no passado é permitida; o humano pode querer bloquear (regra nova de negócio, não pedida).
-- Clicar no horário livre para preencher o formulário: melhoria futura.
-- Horário de funcionamento das salas não definido (ver seção 5).
+- Expediente das salas indefinido: janela livre só entre reservas do dia (ver seção 5).
+- Clicar na janela livre não preenche o formulário: melhoria futura.
+- `criarReserva` aceita datas impossíveis como `2026-13-45T09:00` (anterior a esta entrega; só o formato é validado).
+- Verificar o formulário em 360px de largura.
