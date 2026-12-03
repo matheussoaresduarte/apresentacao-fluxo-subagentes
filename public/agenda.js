@@ -8,7 +8,7 @@ const elAgendaLista = document.getElementById('agenda-lista');
 
 // Monta os itens da agenda em ordem: reservas e as janelas livres ENTRE elas.
 // Regra: sem horário de funcionamento definido, não há "livre" antes da primeira nem depois da última
-// (ver docs/especificacao.md, seção 5).
+// (decisão da analista).
 function montarItensDaAgenda(reservas) {
   const itens = [];
   let fimAnterior = null;
