@@ -6,22 +6,21 @@ const elAgendaSala = document.getElementById('agenda-sala');
 const elAgendaData = document.getElementById('agenda-data');
 const elAgendaLista = document.getElementById('agenda-lista');
 
-// Expediente usado só para mostrar as janelas livres (decisão da UX: pessoa escolhe sem tentar e errar).
-const INICIO_EXPEDIENTE = '08:00';
-const FIM_EXPEDIENTE = '18:00';
-
-// Monta os itens da agenda em ordem: reservas e as janelas livres entre elas.
+// Monta os itens da agenda em ordem: reservas e as janelas livres ENTRE elas.
+// Regra: sem horário de funcionamento definido, não há "livre" antes da primeira nem depois da última
+// (ver docs/especificacao.md, seção 5).
 function montarItensDaAgenda(reservas) {
   const itens = [];
-  let cursor = INICIO_EXPEDIENTE;
+  let fimAnterior = null;
   reservas.forEach((r) => {
     const inicio = r.inicio.slice(11);
-    if (inicio > cursor) itens.push({ livre: true, inicio: cursor, fim: inicio });
+    if (fimAnterior !== null && inicio > fimAnterior) {
+      itens.push({ livre: true, inicio: fimAnterior, fim: inicio });
+    }
     itens.push({ livre: false, reserva: r });
     const fim = r.fim.slice(11);
-    if (fim > cursor) cursor = fim;
+    if (fimAnterior === null || fim > fimAnterior) fimAnterior = fim;
   });
-  if (cursor < FIM_EXPEDIENTE) itens.push({ livre: true, inicio: cursor, fim: FIM_EXPEDIENTE });
   return itens;
 }
 
@@ -37,11 +36,8 @@ function renderizarAgenda(reservas) {
         return `<li class="horario-livre">Livre: ${item.inicio}–${item.fim}</li>`;
       }
       const r = item.reserva;
-      return `
-      <li class="horario-ocupado">
-        <strong>${escapar(r.inicio.slice(11))}–${escapar(r.fim.slice(11))}</strong>
-        ${escapar(r.titulo)} <span class="responsavel">(${escapar(r.responsavel)})</span>
-      </li>`;
+      const horario = `${r.inicio.slice(11)}–${r.fim.slice(11)}`;
+      return `<li class="horario-ocupado">${escapar(horario)} · ${escapar(r.titulo)} · ${escapar(r.responsavel)}</li>`;
     })
     .join('');
 }
@@ -50,18 +46,19 @@ async function carregarAgenda() {
   const salaId = elAgendaSala.value;
   const data = elAgendaData.value;
   if (!salaId || !data) {
-    elAgendaLista.innerHTML = '<li class="vazio">Escolha uma sala e uma data para ver a agenda.</li>';
+    elAgendaLista.innerHTML = '<li class="vazio">Escolha uma data para ver a agenda.</li>';
     return;
   }
+  elAgendaLista.innerHTML = '<li class="vazio">Carregando agenda...</li>';
   try {
     renderizarAgenda(await api(`/api/salas/${salaId}/agenda?data=${data}`));
   } catch (erro) {
-    elMensagem.textContent = erro.message;
-    elMensagem.className = 'erro';
+    elAgendaLista.innerHTML =
+      '<li class="erro">Não foi possível carregar a agenda. Tente de novo ou recarregue a página.</li>';
   }
 }
 
-// Preenche o seletor de salas e abre na data de hoje.
+// Preenche o seletor de salas e abre na data de hoje (data local, não UTC).
 async function iniciarAgenda() {
   const salasDaAgenda = await api('/api/salas');
   elAgendaSala.innerHTML = salasDaAgenda

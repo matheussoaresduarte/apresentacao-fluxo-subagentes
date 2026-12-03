@@ -97,3 +97,5 @@ td.vazio { color: var(--suave); text-align: center; padding: 1.5rem; }
 .agenda-lista .horario-livre { border-left: 4px solid var(--ok); color: var(--ok); }
 .agenda-lista .vazio { color: var(--suave); text-align: center; }
 .agenda-lista .responsavel { color: var(--suave); }
+.agenda-lista .erro { color: var(--erro); }
+@media (max-width: 480px) { .linha-agenda { grid-template-columns: 1fr; } }
