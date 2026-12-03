@@ -68,7 +68,7 @@ function validarConflito(sala, { inicio, fim }, reservas) {
   if (!reservaOcupada) return;
 
   throw new ErroConflito(
-    `A ${sala.nome} já está reservada das ${reservaOcupada.inicio.slice(11)} ` +
+    `${sala.nome} já está reservada das ${reservaOcupada.inicio.slice(11)} ` +
       `às ${reservaOcupada.fim.slice(11)}. Escolha outro horário ou outra sala.`
   );
 }

@@ -103,7 +103,7 @@ test('[Parte A, critério 3] mesma faixa em outro dia não conflita', async () =
   assert.equal(resposta.status, 201);
 });
 
-test('[Parte A, critério 3] mensagem do 409 diz a sala, o horário ocupado e o que fazer', async () => {
+test('[Parte A, critério 4] mensagem do 409 diz a sala, o horário ocupado e o que fazer', async () => {
   await reservar(reservaExistente);
 
   const resposta = await reservar(outraReserva({ inicio: '2026-12-10T09:30', fim: '2026-12-10T10:30' }));
@@ -111,6 +111,6 @@ test('[Parte A, critério 3] mensagem do 409 diz a sala, o horário ocupado e o 
 
   assert.equal(
     corpo.erro,
-    'A Sala Guaíba já está reservada das 09:00 às 10:00. Escolha outro horário ou outra sala.'
+    'Sala Guaíba já está reservada das 09:00 às 10:00. Escolha outro horário ou outra sala.'
   );
 });
