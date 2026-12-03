@@ -27,6 +27,14 @@ function listarReservas() {
     .sort((a, b) => a.inicio.localeCompare(b.inicio));
 }
 
+// Diz se o texto é uma data real AAAA-MM-DD (recusa 2026-13-45, que passa no formato mas não existe).
+function ehDataValida(data) {
+  if (!FORMATO_DATA.test(data || '')) return false;
+  const [ano, mes, dia] = data.split('-').map(Number);
+  const normalizada = new Date(Date.UTC(ano, mes - 1, dia));
+  return normalizada.getUTCMonth() === mes - 1 && normalizada.getUTCDate() === dia;
+}
+
 // Lista as reservas de uma sala em um dia (AAAA-MM-DD), ordenadas por início.
 // Regra: ver docs/especificacao.md, Parte B, critérios 1 e 2.
 function listarAgendaDaSala({ salaId, data }) {

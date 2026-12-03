@@ -75,3 +75,10 @@ test('[Parte B, contrato da API] dado data em formato inválido quando consulta 
   const resposta = await consultarAgenda(1, '10/12/2026');
   assert.equal(resposta.status, 400);
 });
+
+test('[Parte B, contrato da API] dado data que não existe no calendário quando consulta a agenda então responde 400', async () => {
+  const resposta = await consultarAgenda(1, '2026-13-45');
+  const corpo = await resposta.json();
+  assert.equal(resposta.status, 400);
+  assert.match(corpo.erro, /AAAA-MM-DD/);
+});
