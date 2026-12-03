@@ -38,7 +38,7 @@ function ehDataValida(data) {
 // Lista as reservas de uma sala em um dia (AAAA-MM-DD), ordenadas por início.
 // Regra: ver docs/especificacao.md, Parte B, critérios 1 e 2.
 function listarAgendaDaSala({ salaId, data }) {
-  if (!FORMATO_DATA.test(data || '')) {
+  if (!ehDataValida(data)) {
     throw new ErroValidacao('Informe a data no formato AAAA-MM-DD para ver a agenda.');
   }
   const sala = buscarSala(salaId); // lança 404 se a sala não existe
